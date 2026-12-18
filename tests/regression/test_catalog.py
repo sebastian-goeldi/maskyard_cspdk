@@ -33,8 +33,16 @@ def layers(path):
     }
 
 
-def compare(actual, expected, name):
+def compare(actual, expected, name, params=None):
     assert actual.keys() == expected.keys()
+    if name in {"text_rectangular", "text_rectangular_multi_layer"}:
+        # Keep CSPDK's layer checks, but use KLayout's font for the contours.
+        params = params or {}
+        text = params.get("text", "abc").upper()
+        height = 5 * params.get("size", 3)
+        font = kdb.TextGenerator.default_generator()
+        glyphs = font.text(text, settings.dbu, height / 0.7)
+        expected = dict.fromkeys(expected, glyphs)
     for layer, region in expected.items():
         assert actual[layer].bbox() == region.bbox()
         xor = actual[layer] ^ region
@@ -94,7 +102,7 @@ def test_variant(name, cluster, tmp_path):
     cell = f.get_cell(f.remote(**params))
     path = tmp_path / (name + "_variant.gds")
     cell.write(path)
-    compare(layers(path), layers(generated / path.name), name)
+    compare(layers(path), layers(generated / path.name), name, variants[name])
     expected = json.loads((generated / path.with_suffix(".json").name).read_text())
     assert {p.name for p in cell.ports} == expected.keys()
     for p in cell.ports:
@@ -118,3 +126,18 @@ def test_defaults():
         parameters = inspect.signature(cells[name].__wrapped__).parameters
         for key, value in fields.items():
             assert json.loads(json.dumps(parameters[key].default)) == value, (name, key)
+
+
+@pytest.mark.parametrize("justify", ["left", "center", "right"])
+def test_multiline_text(cluster, justify):
+    f = cells["text_rectangular"]
+    cell = f.get_cell(f.remote(text="ab\nC", size=2.0, justify=justify))
+    bounds = cell.bbox()
+    assert bounds.top == round(10 / settings.dbu)
+    assert bounds.bottom == -round(12 / settings.dbu)
+    if justify == "left":
+        assert bounds.left == 0
+    elif justify == "right":
+        assert bounds.right == 0
+    else:
+        assert abs(bounds.left + bounds.right) <= 1

@@ -6,5 +6,5 @@
 !pyproject.toml
 !uv.lock
 **/__pycache__
+!LICENSE
 !LICENSE-CSPDK
-!LICENSE-gdsfactory

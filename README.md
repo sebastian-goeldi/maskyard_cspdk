@@ -106,8 +106,13 @@ Live tests used host processes with PostgreSQL, the Ray Jobs API and a separate 
 ## Regression scope
 
 - KLayout compares recursive geometry per layer, including bounds and XOR. All 79 defaults match current Si220 port names, types, positions, widths and orientations. GDS and OASIS reimports agree. Instance trees can differ where upstream flattens geometry.
-- 78 defaults and all 17 [additional variants](tests/regression/variants.json) match exactly. On `spiral_racetrack_heater`, the upstream polygon fracture near y = −7.981 µm leaves a 170 nm² difference on layer 3/0. The test limits both the area and location of that difference.
-- Of 76 historical GDS files, 72 match directly. Three upstream exclusions (`add_fiber_single`, `die_with_pads`, `spiral_racetrack_heater`) use current generated references. The historical `coupler_strip` has no current registry entry.
+- 76 defaults and 16 of 17 [additional variants](tests/regression/variants.json) match exactly. On `spiral_racetrack_heater`, the upstream polygon fracture near y = −7.981 µm leaves a 170 nm² difference on layer 3/0. The test limits both the area and location of that difference.
+- `text_rectangular` and `text_rectangular_multi_layer` use KLayout’s built-in font. Uppercase height remains 5 × `size` and line spacing remains 6 × `size`. Glyph shapes and widths differ from Si220, including in DOE labels. Tests compare text layers with Si220 and contours with KLayout.
+- Of 76 historical GDS files, 70 match directly. Three upstream exclusions (`add_fiber_single`, `die_with_pads`, `spiral_racetrack_heater`) use current generated references. The historical `coupler_strip` has no current registry entry.
 - The API accepts named components and serializable settings. Arbitrary Python callbacks and unrestricted upstream keyword arguments are outside this interface. Fiber wrappers assume horizontal two-port optical devices. Pad placement and DOE grid packing cover a subset of upstream placement options. The suite samples parameter combinations and does not establish foundry compliance.
 
-Adapted code retains the [CSPDK](LICENSE-CSPDK) and [gdsfactory](LICENSE-gdsfactory) MIT notices.
+## License
+
+Maskyard CSPDK is licensed under the [MIT License](LICENSE).
+
+Adapted Si220 code retains the [CSPDK MIT notice](LICENSE-CSPDK).

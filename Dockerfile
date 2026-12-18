@@ -11,7 +11,7 @@ COPY --from=maskyard /src/maskyard/models/*.py /work/maskyard/src/maskyard/model
 COPY --from=maskyard /src/maskyard/web/*.py /work/maskyard/src/maskyard/web/
 COPY --from=maskyard /src/maskyard/web/templates /work/maskyard/src/maskyard/web/templates/
 COPY --from=maskyard /src/maskyard/web/static /work/maskyard/src/maskyard/web/static/
-COPY --chown=layout:layout pyproject.toml uv.lock LICENSE-CSPDK LICENSE-gdsfactory ./
+COPY --chown=layout:layout pyproject.toml uv.lock LICENSE LICENSE-CSPDK ./
 COPY --chown=layout:layout docker docker
 USER layout
 ENV PATH=/work/maskyard_cspdk/.venv/bin:$PATH UV_PYTHON_DOWNLOADS=never
