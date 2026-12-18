@@ -67,6 +67,7 @@ with TemporaryDirectory() as tmp:
                 == "dummy"
             )
             assert values["RAY_AUTH_TOKEN"] == "dummy2"
+        assert services["pgadmin"]["environment"]["PGPASSWORD"] == "dummy"
         args = subprocess.check_output(
             worker["command"],
             env={"PATH": f"{tmp}:/usr/bin:/bin", **worker["environment"]},

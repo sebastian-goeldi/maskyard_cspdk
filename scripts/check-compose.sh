@@ -19,6 +19,7 @@ check() {
   test "$(compose port ray 8265)" = 127.0.0.1:8265
   test "$(compose port web 8443)" = 127.0.0.1:8443
   test "$(compose port grafana 3000)" = 127.0.0.1:3000
+  test "$(compose port pgadmin 5050)" = 127.0.0.1:5050
   test -z "$(compose port prometheus 9090 2>/dev/null || true)"
   for port in 6379 10001 8080 44217 44227; do
     test -z "$(compose port ray "$port" 2>/dev/null || true)"

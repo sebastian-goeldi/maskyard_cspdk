@@ -21,6 +21,11 @@ FROM docker.io/prom/prometheus:v3.17.0 AS prometheus
 COPY docker/prometheus.yml /etc/prometheus/prometheus.yml
 RUN promtool check config /etc/prometheus/prometheus.yml
 
+FROM docker.io/dpage/pgadmin4:9.20.0 AS pgadmin
+COPY docker/pgadmin-servers.json /pgadmin4/servers.json
+COPY --chmod=755 docker/entrypoint-pgadmin.sh /entrypoint-pgadmin.sh
+ENTRYPOINT ["/entrypoint-pgadmin.sh"]
+
 FROM worker AS viewer
 COPY --chown=layout:layout src src
 RUN uv sync --frozen --no-dev

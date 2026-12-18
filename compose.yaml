@@ -39,7 +39,32 @@ services:
       - GF_ANALYTICS_REPORTING_ENABLED=false
       - GF_ANALYTICS_CHECK_FOR_UPDATES=false
       - GF_PLUGINS_PREINSTALL_DISABLED=true
+      - GF_LOG_LEVEL=warn
+      - GF_LOG_MODE=console
     ports: ["127.0.0.1:3000:3000"]
+  # Local database browser without its own login. Loopback only.
+  pgadmin:
+    build:
+      context: .
+      target: pgadmin
+    restart: unless-stopped
+    environment:
+      - PGPASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - PGADMIN_CONFIG_SERVER_MODE=False
+      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
+      - PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED=False
+      # Desktop mode's built-in user, so servers.json is imported for it.
+      - PGADMIN_DEFAULT_EMAIL=pgadmin4@pgadmin.org
+      # Required by the image entrypoint but unused in desktop mode.
+      - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - PGADMIN_LISTEN_PORT=5050
+      - PGADMIN_DISABLE_POSTFIX=true
+      - GUNICORN_ACCESS_LOGFILE=/dev/null
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:5050:5050"]
+    volumes: [pgadmin:/var/lib/pgadmin]
   ray:
     <<: *common
     build:
@@ -59,6 +84,9 @@ services:
       - RAY_AUTH_TOKEN=${RAY_AUTH_TOKEN:?Set RAY_AUTH_TOKEN in .env}
       - RAY_PROMETHEUS_HOST=http://prometheus:9090
       - RAY_GRAFANA_HOST=http://grafana:3000
+      # Skip the SIGTERM drain wait (meant for Ray Serve). The head rarely goes
+      # idle, so it would wait the full 30 s before stopping its processes.
+      - RAY_GRACEFUL_SHUTDOWN_DRAIN_TIMEOUT_S=0
     shm_size: ${RAY_SHM:-1gb}
     ports: ["127.0.0.1:8265:8265"]
     healthcheck:
@@ -106,3 +134,4 @@ volumes:
   metrics:
   certs:
   cache:
+  pgadmin:

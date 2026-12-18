@@ -15,7 +15,7 @@ docker compose up --build
 2. Search for `ring_single`, set `length_x` to 6.25 µm and select **Build**. Inspect the resulting instances, ports and layers. Download GDS or OASIS from the cell page. Tuple inputs use JSON arrays such as `[26, 2.25]` for `bend_s` size.
 3. Open [Build history](https://localhost:8443/builds). Expand a PCell to see its parameters. **Job and logs** opens the [Ray dashboard](http://localhost:8265) for an uncached build. Sign in with `RAY_AUTH_TOKEN` from your environment or `.env`. Expand **Task Table** to see `maskyard_cspdk.ring_single` and its children. Repeat the same build to see **Cached** in history.
 
-For rootless Podman use `podman compose up --build` with a provider supporting health dependencies and named volumes. The web and Ray processes run as UID 10001. PostgreSQL runs as the postgres user. Only loopback ports 8443, 8265 and 3000 are published. Keep the viewer and administrative dashboard on a trusted host.
+For rootless Podman use `podman compose up --build` with a provider supporting health dependencies and named volumes. The web and Ray processes run as UID 10001. PostgreSQL runs as the postgres user. Only loopback ports 8443, 8265, 3000 and 5050 are published. Keep the viewer and administrative dashboard on a trusted host.
 
 ### Podman container name conflicts
 
@@ -29,6 +29,10 @@ podman compose up --build
 ```
 
 If the provider leaves old containers behind, inspect their labels with `podman inspect maskyard_cspdk_ray_1 maskyard_cspdk_web_1`. For confirmed leftovers only, stop and remove those two containers with `podman stop maskyard_cspdk_web_1 maskyard_cspdk_ray_1` and `podman rm maskyard_cspdk_web_1 maskyard_cspdk_ray_1`, then retry. Omit `-v` to retain named volumes. PostgreSQL starts with an empty cache. The previous SQLite volume remains separate and its saved layouts are not migrated.
+
+## Database browser
+
+Open [pgAdmin](http://localhost:5050) to browse the PostgreSQL database. It runs in desktop mode without a login. The preconfigured **Si220** server connects with `POSTGRES_PASSWORD` from `.env`, so anyone who can reach port 5050 has full read and write access to the database. It is meant for local development only. Never expose it publicly. For remote viewing, forward 5050 through SSH.
 
 ## Ray metrics
 
@@ -57,7 +61,7 @@ To use the original persistent Ray Client queue, let active jobs finish and run 
 
 The worker image contains Maskyard and the locked dependencies. Only the web image includes Si220. At job submission time, Maskyard sets [Ray runtime_env.working_dir](https://docs.ray.io/en/latest/core/handling-dependencies.html) to the web image’s `src/` directory. Workers import the uploaded package from Ray’s unpacked workspace. This keeps the project’s `.env`, virtual environment and reference data out of the upload. Maskyard uses workspace-relative paths for dependency tracking. After changing Si220, rebuild and restart web. To upgrade Maskyard, update the pin in `pyproject.toml` and run `uv lock`. Rebuild both images after dependency changes.
 
-No volume is shared between services. PostgreSQL 17 alone mounts `pgdata`. Web alone mounts `certs` and `cache`. Ray has no persistent mount. The two clients use `PGPASSWORD` to access the dedicated database on the private network. PostgreSQL advisory locks coordinate concurrent registration and generation. Never point Maskyard at a database containing unrelated data. It can rebuild incompatible cache schemas. Changing `POSTGRES_PASSWORD` after initialization also requires changing the database role password.
+No volume is shared between services. PostgreSQL 17 alone mounts `pgdata`. Web alone mounts `certs` and `cache`. pgAdmin alone mounts `pgadmin`. Ray has no persistent mount. Web, Ray and pgAdmin use `PGPASSWORD` to access the dedicated database on the private network. PostgreSQL advisory locks coordinate concurrent registration and generation. Never point Maskyard at a database containing unrelated data. It can rebuild incompatible cache schemas. Changing `POSTGRES_PASSWORD` after initialization also requires changing the database role password.
 
 For a separate Ray host, install matching dependencies, configure the same reachable database URL and credentials on each host, and secure the network connection. Compose’s private `db` hostname is local to its network. The Ray workspace is a snapshot. It cannot synchronize a live SQLite database. SQLite remains the default for the standalone local example and tests.
 
@@ -85,7 +89,7 @@ RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run pytest -q
 
 With no database or Ray overrides, pytest uses a temporary database and local Ray workers. Missing generated references cause skips. For an existing Ray Client cluster, set `RAY_ADDRESS`, `RAY_AUTH_TOKEN`, `MASKYARD_DATABASE_URL` and `PGPASSWORD`. Configure the same PostgreSQL connection on the worker hosts and use a dedicated test database. The test fixture uploads `src/` on connect.
 
-To exercise the deployment, run `sh scripts/init-env.sh` and free host ports 8443, 8265 and 3000. The check starts the `si220check` Compose project, checks service users, port bindings and live Ray metrics through Grafana, submits valid and invalid jobs, checks task names and downloads, recreates the services, compares certificates and cell IDs, and exercises Chromium. It stops the project on success and retains volumes. Use a fresh project name via `COMPOSE_PROJECT_NAME` for an empty database.
+To exercise the deployment, run `sh scripts/init-env.sh` and free host ports 8443, 8265, 3000 and 5050. The check starts the `si220check` Compose project, checks service users, port bindings and live Ray metrics through Grafana, submits valid and invalid jobs, checks task names and downloads, recreates the services, compares certificates and cell IDs, and exercises Chromium. It stops the project on success and retains volumes. Use a fresh project name via `COMPOSE_PROJECT_NAME` for an empty database.
 
 ```sh
 uv run --no-project --with playwright playwright install chromium --only-shell
