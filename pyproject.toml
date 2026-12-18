@@ -1,0 +1,19 @@
+[project]
+name = "maskyard-cspdk"
+version = "0.0.1"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "maskyard[web,ray]",
+    "ray[default,client]==2.60.0",
+    "numpy",
+    "scipy",
+    "uvicorn",
+    "psycopg[binary]>=3.2",
+]
+[tool.uv.sources]
+maskyard = {path = "../maskyard", editable = true}
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff"]
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"

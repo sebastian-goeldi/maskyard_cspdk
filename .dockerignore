@@ -1,0 +1,10 @@
+*
+!src
+!src/**
+!docker
+!docker/**
+!pyproject.toml
+!uv.lock
+**/__pycache__
+!LICENSE-CSPDK
+!LICENSE-gdsfactory

@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  - job_name: ray
+    static_configs:
+      # Single Compose head. Node exporter, autoscaler and dashboard respectively.
+      - targets: ["ray:8080", "ray:44217", "ray:44227"]

@@ -1,0 +1,10 @@
+.env
+.venv/
+.references/
+*.db*
+__pycache__/
+*.layout-cache/
+.pytest_cache/
+.ruff_cache/
+cert.pem
+example-output/

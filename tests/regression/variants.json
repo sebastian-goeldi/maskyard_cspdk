@@ -1,0 +1,19 @@
+{
+  "straight": {"length": 12.25, "width": 0.6},
+  "straight_rib":{"cross_section":"rib_oband","length":28.5},
+  "bend_circular":{"angle":-90,"radius":25,"cross_section":"rib_cband","npoints":127},
+  "bend_euler":{"cross_section":"rib_oband","angle":90},
+  "bend_s":{"cross_section":"rib_oband","size":[20,1]},
+  "taper":{"cross_section":"rib_oband","width2":0.85},
+  "coupler":{"cross_section":"strip_oband","gap":0.251},
+  "coupler_ring":{"length_extension":null},
+  "ring_single":{"cross_section":"strip_oband","radius":12.0,"p":0.5},
+  "mmi2x2":{"cross_section":"rib_oband"},
+  "grating_coupler_rectangular":{"cross_section":"rib_oband"},
+  "photodiode":{"lead_length":13,"lead_width":24},
+  "straight_heater_metal":{"with_undercut":true},
+  "mzi":{"delta_length":-15},
+  "graphene_eam":{"pad_gap":12},
+  "spiral_racetrack":{"spacings":[2,2,3],"extra_90_deg_bend":true},
+  "text_rectangular":{"text":"Si220","size":2.0}
+}

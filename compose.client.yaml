@@ -1,0 +1,9 @@
+# Optional persistent Ray Client backend for comparisons and compatibility.
+services:
+  web:
+    depends_on:
+      ray:
+        condition: service_healthy
+    environment:
+      - MASKYARD_BUILD_BACKEND=ray_client
+      - RAY_ADDRESS=ray://ray:10001
