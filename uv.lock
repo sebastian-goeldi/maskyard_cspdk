@@ -648,8 +648,8 @@ wheels = [
 
 [[package]]
 name = "maskyard"
-version = "0.0.2"
-source = { editable = "../maskyard" }
+version = "0.0.3"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
     { name = "cachetools" },
@@ -659,6 +659,10 @@ dependencies = [
     { name = "scipy" },
     { name = "sqlmodel" },
     { name = "toolz" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/61/51/b831b1e86d7a180bec3bd3f41a59fa2747f05a42a97feb6d29e76b4d6bf9/maskyard-0.0.3.tar.gz", hash = "sha256:42fd8916c0cc24688e83af211af1b2551972cc2149e0e235815878c01e09eee3", size = 567879, upload-time = "2026-12-18T10:27:18.949Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/91/69/9e022cf0926efd874968cc8211f4495a0f92cd501fe62ce10c5b705a0bb5/maskyard-0.0.3-py3-none-any.whl", hash = "sha256:03be2294743673531a94616472fda0bcdbbf4e1f22c8226e8c694a6c82e252e8", size = 585778, upload-time = "2026-12-18T10:27:17.612Z" },
 ]
 
 [package.optional-dependencies]
@@ -671,35 +675,41 @@ web = [
     { name = "uvicorn" },
 ]
 
+[[package]]
+name = "maskyard-cspdk"
+version = "0.0.1"
+source = { editable = "." }
+dependencies = [
+    { name = "maskyard", extra = ["ray", "web"] },
+    { name = "numpy" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "ray", extra = ["client", "default"] },
+    { name = "scipy" },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "annotated-types", specifier = ">=0.8.0" },
-    { name = "cachetools", specifier = ">=8.0.0" },
-    { name = "fastapi", marker = "extra == 'web'", specifier = ">=0.165.0" },
-    { name = "jinja2", marker = "extra == 'web'", specifier = ">=3.1.6" },
-    { name = "klayout", specifier = "~=0.30.14" },
-    { name = "numpy", specifier = ">=2.5.4" },
-    { name = "pydantic-settings", specifier = ">=2.16.2" },
-    { name = "ray", marker = "extra == 'ray'", specifier = ">=2.60.0" },
-    { name = "scipy", specifier = ">=1.18.1" },
-    { name = "sqlmodel", specifier = ">=0.0.48" },
-    { name = "toolz", specifier = ">=1.2.0" },
-    { name = "uvicorn", marker = "extra == 'web'", specifier = ">=0.38.0" },
+    { name = "maskyard", extras = ["web", "ray"], specifier = "==0.0.3" },
+    { name = "numpy" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "ray", extras = ["default", "client"], specifier = "==2.60.0" },
+    { name = "scipy" },
+    { name = "uvicorn" },
 ]
-provides-extras = ["ray", "web"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "ruff", specifier = ">=0.17.3" },
-    { name = "rust-just", specifier = ">=1.59.0" },
-    { name = "ty", specifier = ">=0.0.97" },
-]
-docs = [
-    { name = "httpx", specifier = ">=0.28" },
-    { name = "mike", git = "https://github.com/squidfunk/mike.git?tag=2.2.0%2Bzensical-0.1.0" },
-    { name = "mkdocstrings-python", specifier = ">=2" },
-    { name = "zensical", specifier = ">=0.0.66" },
+    { name = "httpx" },
+    { name = "pytest" },
+    { name = "ruff" },
 ]
 
 [[package]]
@@ -783,43 +793,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/d2/38/c21367de13119f8978c8317523dac66969eca16cb83b0d6d8522c1c86d38/multidict-7.3.0-cp314-cp314t-win_amd64.whl", hash = "sha256:3b09e989e4ff8c1814a713137918bc785e01be2301f6257eb37dda9c533d0059", size = 106538, upload-time = "2026-12-15T17:14:26.032Z" },
     { url = "https://files.pythonhosted.org/packages/ba/fd/9c7cebddbdd1e03b0480e2bf25e4b2b284f9ee6d123077a511e210ec6ff3/multidict-7.3.0-cp314-cp314t-win_arm64.whl", hash = "sha256:cc0e6a1d30177eb8917027ca621cd7b2ea887ca28e03a7a5de9f338defaf18b7", size = 104203, upload-time = "2026-12-15T17:14:23.585Z" },
     { url = "https://files.pythonhosted.org/packages/ec/38/b3f8b95b76e9d02532d6fffce4ff475ab2e0968b9d25fbcb1041424f5fac/multidict-7.3.0-py3-none-any.whl", hash = "sha256:d1d864bdcc5bc0e1cbd1d0c2a4ade7ce7e5474955440a60fb1fd6d0196657fdb", size = 29875, upload-time = "2026-12-15T17:14:39.641Z" },
-]
-
-[[package]]
-name = "maskyard-cspdk"
-version = "0.0.1"
-source = { editable = "." }
-dependencies = [
-    { name = "maskyard", extra = ["ray", "web"] },
-    { name = "numpy" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "ray", extra = ["client", "default"] },
-    { name = "scipy" },
-    { name = "uvicorn" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "httpx" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "maskyard", extras = ["web", "ray"], editable = "../maskyard" },
-    { name = "numpy" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
-    { name = "ray", extras = ["default", "client"], specifier = "==2.60.0" },
-    { name = "scipy" },
-    { name = "uvicorn" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "httpx" },
-    { name = "pytest" },
-    { name = "ruff" },
 ]
 
 [[package]]

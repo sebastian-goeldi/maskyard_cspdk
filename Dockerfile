@@ -5,12 +5,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl libstdc
  && useradd -m -u 10001 layout && mkdir -p /certs /cache /work/maskyard_cspdk \
  && chown -R layout:layout /certs /cache /work
 WORKDIR /work/maskyard_cspdk
-COPY --from=maskyard /pyproject.toml /README.md /LICENSE /work/maskyard/
-COPY --from=maskyard /src/maskyard/*.py /work/maskyard/src/maskyard/
-COPY --from=maskyard /src/maskyard/models/*.py /work/maskyard/src/maskyard/models/
-COPY --from=maskyard /src/maskyard/web/*.py /work/maskyard/src/maskyard/web/
-COPY --from=maskyard /src/maskyard/web/templates /work/maskyard/src/maskyard/web/templates/
-COPY --from=maskyard /src/maskyard/web/static /work/maskyard/src/maskyard/web/static/
 COPY --chown=layout:layout pyproject.toml uv.lock LICENSE LICENSE-CSPDK ./
 COPY --chown=layout:layout docker docker
 USER layout

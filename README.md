@@ -4,7 +4,7 @@ This native KLayout implementation registers [all 79 Si220 PCells](docs/coverage
 
 ## Start the viewer
 
-Keep this project and the modified Maskyard checkout side by side as `maskyard_cspdk/` and `maskyard/`. Run commands from `maskyard_cspdk/`. Use Docker Compose with BuildKit and support for additional build contexts. The [.env.example](.env.example) lists resource settings and the dashboard link. Generate local credentials once with OpenSSL. The script appends missing keys to the ignored `.env` and preserves existing values. You can also supply `POSTGRES_PASSWORD` and `RAY_AUTH_TOKEN` through your environment. Keep them private. Container inspection and expanded Compose output can reveal environment variables.
+Run commands from the repository root with Docker Compose. The image build installs the locked Maskyard release from PyPI. The [.env.example](.env.example) lists resource settings and the dashboard link. Generate local credentials once with OpenSSL. The script appends missing keys to the ignored `.env` and preserves existing values. You can also supply `POSTGRES_PASSWORD` and `RAY_AUTH_TOKEN` through your environment. Keep them private. Container inspection and expanded Compose output can reveal environment variables.
 
 ```sh
 sh scripts/init-env.sh
@@ -15,7 +15,7 @@ docker compose up --build
 2. Search for `ring_single`, set `length_x` to 6.25 µm and select **Build**. Inspect the resulting instances, ports and layers. Download GDS or OASIS from the cell page. Tuple inputs use JSON arrays such as `[26, 2.25]` for `bend_s` size.
 3. Open [Build history](https://localhost:8443/builds). Expand a PCell to see its parameters. **Job and logs** opens the [Ray dashboard](http://localhost:8265) for an uncached build. Sign in with `RAY_AUTH_TOKEN` from your environment or `.env`. Expand **Task Table** to see `maskyard_cspdk.ring_single` and its children. Repeat the same build to see **Cached** in history.
 
-For rootless Podman use `podman compose up --build` with a provider supporting additional build contexts, health dependencies and named volumes. The web and Ray processes run as UID 10001. PostgreSQL runs as the postgres user. Only loopback ports 8443, 8265 and 3000 are published. Keep the viewer and administrative dashboard on a trusted host.
+For rootless Podman use `podman compose up --build` with a provider supporting health dependencies and named volumes. The web and Ray processes run as UID 10001. PostgreSQL runs as the postgres user. Only loopback ports 8443, 8265 and 3000 are published. Keep the viewer and administrative dashboard on a trusted host.
 
 ### Podman container name conflicts
 
@@ -55,7 +55,7 @@ To use the original persistent Ray Client queue, let active jobs finish and run 
 
 [PCells](src/maskyard_cspdk/cells/) submit independent children before resolving them. Workers build geometry and return persistent IDs. The caller uses `get_cell` in its own session. The heater via stack demonstrates virtual cell materialization. Maskyard tracks helper sources listed in [config.py](src/maskyard_cspdk/config.py) when computing cache keys.
 
-The worker image contains Maskyard and the locked dependencies. Only the web image includes Si220. At job submission time, Maskyard sets [Ray runtime_env.working_dir](https://docs.ray.io/en/latest/core/handling-dependencies.html) to the web image’s `src/` directory. Workers import the uploaded package from Ray’s unpacked workspace. This keeps the project’s `.env`, virtual environment and reference data out of the upload. Maskyard uses workspace-relative paths for dependency tracking. After changing Si220, rebuild and restart web. Rebuild both images after changing Maskyard or dependencies.
+The worker image contains Maskyard and the locked dependencies. Only the web image includes Si220. At job submission time, Maskyard sets [Ray runtime_env.working_dir](https://docs.ray.io/en/latest/core/handling-dependencies.html) to the web image’s `src/` directory. Workers import the uploaded package from Ray’s unpacked workspace. This keeps the project’s `.env`, virtual environment and reference data out of the upload. Maskyard uses workspace-relative paths for dependency tracking. After changing Si220, rebuild and restart web. To upgrade Maskyard, update the pin in `pyproject.toml` and run `uv lock`. Rebuild both images after dependency changes.
 
 No volume is shared between services. PostgreSQL 17 alone mounts `pgdata`. Web alone mounts `certs` and `cache`. Ray has no persistent mount. The two clients use `PGPASSWORD` to access the dedicated database on the private network. PostgreSQL advisory locks coordinate concurrent registration and generation. Never point Maskyard at a database containing unrelated data. It can rebuild incompatible cache schemas. Changing `POSTGRES_PASSWORD` after initialization also requires changing the database role password.
 
@@ -69,18 +69,18 @@ Run `docker compose down` and then `docker compose up --build` to replace servic
 
 ## Python example and tests
 
-Install uv and use the sibling Maskyard checkout. [The example](examples/circuits.py) starts a local Ray cluster, submits a Mach–Zehnder interferometer and a ring concurrently and exports both formats under `example-output/`.
+Install uv and run the following commands from the repository root. The example and tests disable Ray’s automatic `uv run` working directory upload so local workers use the same source paths as the driver. [The example](examples/circuits.py) starts a local Ray cluster, submits a Mach–Zehnder interferometer and a ring concurrently and exports both formats under `example-output/`.
 
 ```sh
 uv sync --locked
-uv run python examples/circuits.py
+RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run python examples/circuits.py
 ```
 
 Full regression also needs the reference checkout at `../cspdk`. The first command below runs gdsfactory and gdsfactoryplus in a separate Python 3.12 environment, generates layouts and port metadata in `.references/` and refreshes the inventory. The application has no gdsfactory or kfactory dependency.
 
 ```sh
 bash scripts/reference.sh scripts/reference.py
-uv run pytest -q
+RAY_ENABLE_UV_RUN_RUNTIME_ENV=0 uv run pytest -q
 ```
 
 With no database or Ray overrides, pytest uses a temporary database and local Ray workers. Missing generated references cause skips. For an existing Ray Client cluster, set `RAY_ADDRESS`, `RAY_AUTH_TOKEN`, `MASKYARD_DATABASE_URL` and `PGPASSWORD`. Configure the same PostgreSQL connection on the worker hosts and use a dedicated test database. The test fixture uploads `src/` on connect.
